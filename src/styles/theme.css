@@ -1,108 +1,133 @@
 :root {
-  /* Backgrounds & Surfaces */
-  --bg-global: #F8FAFC;
+  /* Typography */
+  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  /* Light Mode: Atelier / Technical Concrete */
+  --bg-global: #EAECEF;
   --bg-surface: #FFFFFF;
-  --bg-surface-muted: #F1F5F9;
-  --border-surface: #E2E8F0;
-  --border-strong: #CBD5E1;
+  --bg-surface-muted: #F3F4F6;
+  --bg-surface-hover: #E5E7EB;
+  --bg-grid-line: rgba(24, 24, 27, 0.055);
+
+  --border-surface: #27272A;
+  --border-subtle: #D4D4D8;
+  --border-strong: #111111;
+  --border-contrast: #0A0A0A;
 
   /* Text */
-  --text-primary: #0F172A;
-  --text-secondary: #475569;
-  --text-muted: #64748B;
+  --text-primary: #111111;
+  --text-secondary: #3F3F46;
+  --text-muted: #71717A;
 
-  /* Interactive Accents */
-  --accent: #0088CC;
-  --accent-hover: #0B4F71;
-  --accent-soft: #E0F2FE;
-  --accent-text: #FFFFFF;
+  /* Primary Industrial Accent: Black & Yellow */
+  --accent: #F5C518;
+  --accent-hover: #E2B30A;
+  --accent-soft: #FEF6D4;
+  --accent-border: #18181B;
+  --accent-text: #0A0A0A;
+
+  --ink-solid: #111111;
+  --ink-solid-text: #F5C518;
 
   /* Status */
-  --success: #059669;
-  --success-bg: #ECFDF5;
-  --success-border: #A7F3D0;
-  --danger: #E11D48;
-  --danger-bg: #FFF1F2;
-  --danger-border: #FECDD3;
+  --success: #047857;
+  --success-bg: #E6F6F0;
+  --success-border: #047857;
+  --danger: #DC2626;
+  --danger-bg: #FEE2E2;
+  --danger-border: #DC2626;
   --warning-bg: #FEF3C7;
-  --warning-text: #B45309;
+  --warning-border: #D97706;
+  --warning-text: #92400E;
 
-  /* SVG Map Tokens */
-  --map-ocean: #F8FAFC;
-  --map-neutral: #E2E8F0;
-  --map-neutral-hover: #CBD5E1;
-  --map-context: #F1F5F9;
+  /* SVG Map Tokens (High-Contrast Industrial Yellow/Amber on Concrete) */
+  --map-ocean: #F4F5F7;
+  --map-neutral: #D4D7DD;
+  --map-neutral-hover: #BDC2CB;
+  --map-context: #E4E6EB;
   --map-stroke: #FFFFFF;
-  --map-missed: #FDA4AF;
-  --map-missed-text: #9F1239;
-  --map-inset-border: #CBD5E1;
-  --map-inset-bg: #F8FAFC;
+  --map-missed: #EF4444;
+  --map-missed-text: #991B1B;
+  --map-inset-border: #27272A;
+  --map-inset-bg: #EAECEF;
 
-  /* Validated Territory Palette (Blues & Cyans) */
-  --palette-0: #0B4F71;
-  --palette-1: #0088CC;
-  --palette-2: #00B4D8;
-  --palette-3: #4A7C9B;
-  --palette-4: #68BBE3;
+  /* Validated Territory Palette (Uniform Industrial Yellow with ultra-subtle nuance) */
+  --palette-0: #E8BA0C;
+  --palette-1: #E4B608;
+  --palette-2: #ECC014;
+  --palette-3: #E0B206;
+  --palette-4: #E7B90B;
 
-  /* Shadows & Radii */
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
-  --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.12);
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-full: 9999px;
+  /* Factory Geometry: Crisp 2px Corners & Hard Graphic Shadows */
+  --radius-xs: 2px;
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --shadow-hard: 3px 3px 0 #18181B;
+  --shadow-hard-sm: 2px 2px 0 #18181B;
+  --shadow-modal: 6px 6px 0 #111111;
+  --backdrop-overlay: rgba(13, 14, 16, 0.62);
 }
 
 [data-theme='dark'] {
-  /* Backgrounds & Surfaces */
-  --bg-global: #0B1120;
-  --bg-surface: #111827;
-  --bg-surface-muted: #1E293B;
-  --border-surface: #1E293B;
-  --border-strong: #334155;
+  /* Dark Mode: Deep Graphite / Charcoal Factory */
+  --bg-global: #0D0E10;
+  --bg-surface: #16181C;
+  --bg-surface-muted: #1E2127;
+  --bg-surface-hover: #262A32;
+  --bg-grid-line: rgba(255, 255, 255, 0.035);
+
+  --border-surface: #2A2D34;
+  --border-subtle: #23262C;
+  --border-strong: #454954;
+  --border-contrast: #F5C518;
 
   /* Text */
-  --text-primary: #F1F5F9;
-  --text-secondary: #94A3B8;
-  --text-muted: #64748B;
+  --text-primary: #F4F4F5;
+  --text-secondary: #9CA3AF;
+  --text-muted: #6B7280;
 
-  /* Interactive Accents */
-  --accent: #38BDF8;
-  --accent-hover: #7DD3FC;
-  --accent-soft: rgba(56, 189, 248, 0.15);
-  --accent-text: #0B1120;
+  /* Primary Industrial Accent: Black & Yellow */
+  --accent: #F5C518;
+  --accent-hover: #FFD84D;
+  --accent-soft: rgba(245, 197, 24, 0.14);
+  --accent-border: rgba(245, 197, 24, 0.55);
+  --accent-text: #0A0A0A;
+
+  --ink-solid: #0A0A0A;
+  --ink-solid-text: #F5C518;
 
   /* Status */
   --success: #34D399;
   --success-bg: rgba(16, 185, 129, 0.12);
-  --success-border: rgba(52, 211, 153, 0.35);
-  --danger: #FB7185;
-  --danger-bg: rgba(244, 63, 94, 0.12);
-  --danger-border: rgba(251, 113, 133, 0.35);
-  --warning-bg: rgba(245, 158, 11, 0.15);
-  --warning-text: #FBBF24;
+  --success-border: rgba(52, 211, 153, 0.45);
+  --danger: #F87171;
+  --danger-bg: rgba(239, 68, 68, 0.14);
+  --danger-border: rgba(248, 113, 113, 0.5);
+  --warning-bg: rgba(245, 197, 24, 0.14);
+  --warning-border: rgba(245, 197, 24, 0.45);
+  --warning-text: #F5C518;
 
-  /* SVG Map Tokens */
-  --map-ocean: #0B1120;
-  --map-neutral: #1E293B;
-  --map-neutral-hover: #334155;
-  --map-context: #131C31;
-  --map-stroke: #0B1120;
-  --map-missed: #9F1239;
-  --map-missed-text: #FDA4AF;
-  --map-inset-border: #334155;
-  --map-inset-bg: #0F172A;
+  /* SVG Map Tokens (Luminous Industrial Golds on Deep Graphite) */
+  --map-ocean: #101215;
+  --map-neutral: #252830;
+  --map-neutral-hover: #323641;
+  --map-context: #181A20;
+  --map-stroke: #0D0E10;
+  --map-missed: #DC2626;
+  --map-missed-text: #FCA5A5;
+  --map-inset-border: #3F434D;
+  --map-inset-bg: #131519;
 
-  /* Validated Territory Palette (Luminous Dark-Mode Blues & Cyans) */
-  --palette-0: #0284C7;
-  --palette-1: #0EA5E9;
-  --palette-2: #38BDF8;
-  --palette-3: #22D3EE;
-  --palette-4: #7DD3FC;
+  /* Validated Territory Palette (Uniform Industrial Yellow on Deep Graphite) */
+  --palette-0: #F5C518;
+  --palette-1: #F1C113;
+  --palette-2: #F7C920;
+  --palette-3: #EEBE10;
+  --palette-4: #F5C518;
 
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
-  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.35);
-  --shadow-lg: 0 12px 30px rgba(0, 0, 0, 0.45);
+  --shadow-hard: 3px 3px 0 #F5C518;
+  --shadow-hard-sm: 2px 2px 0 #F5C518;
+  --shadow-modal: 6px 6px 0 #F5C518;
+  --backdrop-overlay: rgba(0, 0, 0, 0.78);
 }

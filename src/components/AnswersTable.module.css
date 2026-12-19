@@ -1,9 +1,8 @@
 .section {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-surface);
-  border-radius: var(--radius-lg);
-  padding: 1.25rem;
-  box-shadow: var(--shadow-sm);
+  border-radius: var(--radius-md);
+  overflow: hidden;
 }
 
 .sectionHeader {
@@ -12,12 +11,17 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  margin-bottom: 1rem;
+  padding: 0.75rem 1.15rem;
+  border-bottom: 1px solid var(--border-surface);
+  background-color: var(--bg-surface-muted);
 }
 
 .sectionTitle {
-  font-size: 1rem;
-  font-weight: 700;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
   color: var(--text-primary);
 }
 
@@ -25,25 +29,30 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 1rem;
+  gap: 0.9rem;
 }
 
 .legendItem {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  font-size: 0.8125rem;
+  gap: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
   color: var(--text-secondary);
 }
 
 .legendSwatch {
-  width: 12px;
-  height: 12px;
-  border-radius: 3px;
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-xs);
 }
 
 .swatchFound {
-  background-color: var(--palette-1);
+  background-color: var(--accent);
+  border: 1px solid var(--border-strong);
 }
 
 .swatchMissed {
@@ -51,14 +60,15 @@
 }
 
 .swatchEmpty {
-  background-color: var(--bg-surface-muted);
-  border: 1px solid var(--border-strong);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-surface);
 }
 
 .groupsGrid {
+  padding: 1.15rem;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  gap: 1rem;
+  gap: 1.1rem;
 }
 
 .singleGroupGrid {
@@ -68,7 +78,7 @@
 .groupCard {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.45rem;
 }
 
 .groupHeader {
@@ -76,55 +86,55 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  padding-bottom: 0.4rem;
+  padding-bottom: 0.35rem;
   border-bottom: 2px solid var(--border-surface);
 }
 
 .groupTitle {
-  font-size: 0.875rem;
-  font-weight: 700;
+  font-size: 0.8125rem;
+  font-weight: 800;
   color: var(--text-primary);
 }
 
 .groupCount {
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-secondary);
 }
 
 .cellsList {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
+  gap: 0.25rem;
 }
 
 .multiColCells {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
-  gap: 0.35rem;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 0.3rem;
 }
 
 .cell {
-  min-height: 1.85rem;
-  padding: 0.25rem 0.6rem;
-  border-radius: var(--radius-sm);
+  min-height: 1.8rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: var(--radius-xs);
   font-size: 0.8125rem;
   display: flex;
   align-items: center;
-  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
 }
 
 .cellEmpty {
   background-color: var(--bg-surface-muted);
-  border: 1px dashed var(--border-strong);
+  border: 1px solid var(--border-subtle);
 }
 
 .cellFound {
   background-color: var(--accent-soft);
-  border: 1px solid transparent;
+  border: 1px solid var(--accent-border);
   color: var(--text-primary);
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
 }
 
@@ -132,13 +142,37 @@
   background-color: var(--danger-bg);
   border: 1px solid var(--danger-border);
   color: var(--danger);
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
 }
 
 .cellHighlighted {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 2px var(--accent-soft);
+  border-color: var(--border-contrast);
+  background-color: var(--accent);
+  color: var(--accent-text);
+}
+
+.cellContent {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+  width: 100%;
+}
+
+.deptCode {
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: var(--ink-solid-text);
+  background-color: var(--ink-solid);
+  padding: 0.04rem 0.32rem;
+  border-radius: var(--radius-xs);
+  flex-shrink: 0;
+}
+
+.cellMissed .deptCode {
+  color: #FFFFFF;
+  background-color: var(--danger);
 }
 
 .cellText {
@@ -152,7 +186,7 @@
 }
 
 @media (max-width: 600px) {
-  .section {
-    padding: 1rem;
+  .groupsGrid {
+    padding: 0.9rem;
   }
 }

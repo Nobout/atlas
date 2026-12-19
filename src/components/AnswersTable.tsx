@@ -19,6 +19,13 @@ interface AnswersTableProps {
   onHoverTerritory: (id: string | null) => void;
 }
 
+function departmentSortKey(code: string | undefined): string {
+  if (!code) return '';
+  if (code === '2A') return '20A';
+  if (code === '2B') return '20B';
+  return code;
+}
+
 export function AnswersTable({
   quiz,
   territories,
@@ -44,7 +51,9 @@ export function AnswersTable({
     return quiz.groups.map((group) => {
       const items = [...(map.get(group.id) ?? [])];
       if (quiz.displayCodeInTable) {
-        items.sort((a, b) => (a.code ?? '').localeCompare(b.code ?? ''));
+        items.sort((a, b) =>
+          departmentSortKey(a.code).localeCompare(departmentSortKey(b.code))
+        );
       } else {
         items.sort((a, b) =>
           a.names[language].localeCompare(b.names[language], language)
@@ -88,7 +97,7 @@ export function AnswersTable({
               <div className={styles.groupHeader}>
                 <h3 className={styles.groupTitle}>{group.names[language]}</h3>
                 <span className={`${styles.groupCount} tabular-nums`}>
-                  {foundInGroup} / {items.length}
+                  {foundInGroup}/{items.length}
                 </span>
               </div>
 
@@ -102,11 +111,6 @@ export function AnswersTable({
                   const isMissed = !isFound && status === 'abandoned';
                   const isRevealed = isFound || isMissed;
                   const isHighlighted = highlightedTerritoryId === item.id;
-
-                  const displayText =
-                    quiz.displayCodeInTable && item.code
-                      ? `${item.code} — ${item.names[language]}`
-                      : item.names[language];
 
                   return (
                     <li
@@ -124,7 +128,14 @@ export function AnswersTable({
                       onMouseLeave={() => onHoverTerritory(null)}
                     >
                       {isRevealed ? (
-                        <span className={styles.cellText}>{displayText}</span>
+                        <span className={styles.cellContent}>
+                          {quiz.displayCodeInTable && item.code && (
+                            <span className={`${styles.deptCode} tabular-nums`}>
+                              {item.code}
+                            </span>
+                          )}
+                          <span className={styles.cellText}>{item.names[language]}</span>
+                        </span>
                       ) : (
                         <span className={styles.cellPlaceholder} aria-hidden="true">
                           &nbsp;

@@ -52,6 +52,12 @@ export interface SvgPathEntry {
   isInset?: boolean;
 }
 
+export interface SvgMarkerEntry {
+  id: string;
+  cx: number;
+  cy: number;
+}
+
 export interface SvgInsetBox {
   x: number;
   y: number;

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getTerritoriesForQuiz } from '../data/quizzes';
 import { validateTerritoryInput } from '../engine/validator';
 import type { UITranslations } from '../i18n/translations';
+import type { SaveResultInput, UserProfile } from '../types/account';
 import type { GameStatus, Language, QuizConfig, TimerMode } from '../types/quiz';
 import { AnswersTable } from './AnswersTable';
 import styles from './GameView.module.css';
@@ -11,8 +12,13 @@ interface GameViewProps {
   quiz: QuizConfig;
   language: Language;
   t: UITranslations;
+  user: UserProfile | null;
   onBackHome: () => void;
+  onOpenAccount: () => void;
+  onSaveResult: (payload: SaveResultInput) => Promise<boolean>;
 }
+
+type SaveState = 'idle' | 'saving' | 'saved' | 'error';
 
 function formatDuration(totalSeconds: number): string {
   const safe = Math.max(0, Math.floor(totalSeconds));
@@ -21,12 +27,21 @@ function formatDuration(totalSeconds: number): string {
   return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 }
 
-export function GameView({ quiz, language, t, onBackHome }: GameViewProps) {
+export function GameView({
+  quiz,
+  language,
+  t,
+  user,
+  onBackHome,
+  onOpenAccount,
+  onSaveResult,
+}: GameViewProps) {
   const territories = useMemo(() => getTerritoriesForQuiz(quiz), [quiz]);
 
   const [foundIds, setFoundIds] = useState<Set<string>>(() => new Set());
   const [status, setStatus] = useState<GameStatus>('playing');
   const [timedOut, setTimedOut] = useState(false);
+  const [saveState, setSaveState] = useState<SaveState>('idle');
 
   const [inputValue, setInputValue] = useState('');
   const [feedback, setFeedback] = useState<{
@@ -40,54 +55,98 @@ export function GameView({ quiz, language, t, onBackHome }: GameViewProps) {
 
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const elapsedRef = useRef(0);
+  const hasSavedRunRef = useRef(false);
 
-  const resetGame = useCallback(
-    (nextMode?: TimerMode) => {
-      setFoundIds(new Set());
-      setStatus('playing');
-      setTimedOut(false);
-      setInputValue('');
-      setFeedback(null);
-      setElapsedSeconds(0);
-      setHasStarted(false);
-      setHighlightedId(null);
-      if (nextMode) {
-        setTimerMode(nextMode);
-      }
-      requestAnimationFrame(() => {
-        inputRef.current?.focus();
-      });
-    },
-    []
-  );
+  const resetGame = useCallback((nextMode?: TimerMode) => {
+    setFoundIds(new Set());
+    setStatus('playing');
+    setTimedOut(false);
+    setSaveState('idle');
+    setInputValue('');
+    setFeedback(null);
+    setElapsedSeconds(0);
+    elapsedRef.current = 0;
+    setHasStarted(false);
+    setHighlightedId(null);
+    hasSavedRunRef.current = false;
+    if (nextMode) {
+      setTimerMode(nextMode);
+    }
+    requestAnimationFrame(() => {
+      inputRef.current?.focus();
+    });
+  }, []);
 
   // Focus input on initial mount
   useEffect(() => {
     inputRef.current?.focus();
   }, []);
 
-  // Timer tick
+  // Timer tick (handles countdown expiration directly in the interval callback)
   useEffect(() => {
     if (status !== 'playing' || !hasStarted || timerMode === 'unlimited') {
       return;
     }
 
     const interval = window.setInterval(() => {
-      setElapsedSeconds((prev) => {
-        const next = prev + 1;
-        if (timerMode === 'countdown' && next >= quiz.defaultCountdownSeconds) {
-          setStatus('abandoned');
-          setTimedOut(true);
-          return quiz.defaultCountdownSeconds;
-        }
-        return next;
-      });
+      const next = elapsedRef.current + 1;
+      if (timerMode === 'countdown' && next >= quiz.defaultCountdownSeconds) {
+        elapsedRef.current = quiz.defaultCountdownSeconds;
+        setElapsedSeconds(quiz.defaultCountdownSeconds);
+        setStatus('abandoned');
+        setTimedOut(true);
+        return;
+      }
+      elapsedRef.current = next;
+      setElapsedSeconds(next);
     }, 1000);
 
     return () => window.clearInterval(interval);
   }, [status, hasStarted, timerMode, quiz.defaultCountdownSeconds]);
 
-  // Auto-clear duplicate/found pill feedback
+  // Auto-save result once when run ends (victory or give up) if user is authenticated
+  useEffect(() => {
+    if (status === 'playing' || !user || hasSavedRunRef.current) {
+      return;
+    }
+
+    hasSavedRunRef.current = true;
+    let cancelled = false;
+
+    const persist = async () => {
+      setSaveState('saving');
+      const ok = await onSaveResult({
+        quiz_id: quiz.id,
+        score: foundIds.size,
+        total: territories.length,
+        time_seconds: timerMode === 'unlimited' ? 0 : elapsedSeconds,
+        mode: timerMode,
+        lang: language,
+      });
+      if (!cancelled) {
+        setSaveState(ok ? 'saved' : 'error');
+      }
+    };
+
+    void persist();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    status,
+    user,
+    onSaveResult,
+    quiz.id,
+    foundIds.size,
+    territories.length,
+    timerMode,
+    elapsedSeconds,
+    language,
+  ]);
+
+  // Auto-clear duplicate/found feedback pill
   useEffect(() => {
     if (!feedback) return;
     const timer = window.setTimeout(() => setFeedback(null), 1600);
@@ -166,6 +225,7 @@ export function GameView({ quiz, language, t, onBackHome }: GameViewProps) {
   const handleModeSwitch = (mode: TimerMode) => {
     if (status !== 'playing' || foundIds.size > 0 || hasStarted) return;
     setTimerMode(mode);
+    elapsedRef.current = 0;
     setElapsedSeconds(0);
     inputRef.current?.focus();
   };
@@ -179,10 +239,13 @@ export function GameView({ quiz, language, t, onBackHome }: GameViewProps) {
   }, [timerMode, elapsedSeconds, quiz.defaultCountdownSeconds]);
 
   const canChangeTimerMode = status === 'playing' && !hasStarted && foundIds.size === 0;
+  const percentComplete = territories.length > 0
+    ? Math.round((foundIds.size / territories.length) * 100)
+    : 0;
 
   return (
     <main className={styles.page}>
-      {/* Sticky Control Bar */}
+      {/* Sticky Industrial Control Bar */}
       <div className={styles.controlBar}>
         <div className={styles.controlBarInner}>
           <div className={styles.leftMeta}>
@@ -193,18 +256,18 @@ export function GameView({ quiz, language, t, onBackHome }: GameViewProps) {
             >
               <svg
                 viewBox="0 0 24 24"
-                width="16"
-                height="16"
+                width="14"
+                height="14"
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
+                strokeLinecap="square"
+                strokeLinejoin="miter"
                 aria-hidden="true"
               >
-                <path d="M19 12H5M12 19l-7-7 7-7" />
+                <path d="M19 12H5M11 18l-6-6 6-6" />
               </svg>
-              <span>{t.backToHome}</span>
+              <span className="mono">{t.backToHome}</span>
             </button>
             <h1 className={styles.quizTitle}>{quiz.titles[language]}</h1>
           </div>
@@ -231,7 +294,7 @@ export function GameView({ quiz, language, t, onBackHome }: GameViewProps) {
               />
               {feedback && (
                 <span
-                  className={`${styles.feedbackPill} ${
+                  className={`${styles.feedbackTag} mono ${
                     feedback.type === 'duplicate'
                       ? styles.feedbackDuplicate
                       : styles.feedbackFound
@@ -245,9 +308,10 @@ export function GameView({ quiz, language, t, onBackHome }: GameViewProps) {
 
           <div className={styles.statsGroup}>
             <div className={`${styles.scoreBadge} tabular-nums`}>
-              <span>{foundIds.size}</span>
+              <span className={styles.scorePrimary}>{foundIds.size}</span>
               <span className={styles.scoreSlash}>/</span>
               <span>{territories.length}</span>
+              <span className={styles.scorePercent}>{percentComplete}%</span>
             </div>
 
             <div className={styles.timerGroup}>
@@ -255,7 +319,7 @@ export function GameView({ quiz, language, t, onBackHome }: GameViewProps) {
                 <div className={styles.timerModeSwitch} role="group" aria-label="Timer mode">
                   <button
                     type="button"
-                    className={`${styles.modeBtn} ${
+                    className={`${styles.modeBtn} mono ${
                       timerMode === 'stopwatch' ? styles.modeActive : ''
                     }`}
                     onClick={() => handleModeSwitch('stopwatch')}
@@ -264,7 +328,7 @@ export function GameView({ quiz, language, t, onBackHome }: GameViewProps) {
                   </button>
                   <button
                     type="button"
-                    className={`${styles.modeBtn} ${
+                    className={`${styles.modeBtn} mono ${
                       timerMode === 'countdown' ? styles.modeActive : ''
                     }`}
                     onClick={() => handleModeSwitch('countdown')}
@@ -273,7 +337,7 @@ export function GameView({ quiz, language, t, onBackHome }: GameViewProps) {
                   </button>
                   <button
                     type="button"
-                    className={`${styles.modeBtn} ${
+                    className={`${styles.modeBtn} mono ${
                       timerMode === 'unlimited' ? styles.modeActive : ''
                     }`}
                     onClick={() => handleModeSwitch('unlimited')}
@@ -318,7 +382,7 @@ export function GameView({ quiz, language, t, onBackHome }: GameViewProps) {
       </div>
 
       <div className={styles.workspace}>
-        {/* End-of-game banner */}
+        {/* End-of-game telemetry banner */}
         {status !== 'playing' && (
           <div
             className={`${styles.resultBanner} ${
@@ -326,14 +390,36 @@ export function GameView({ quiz, language, t, onBackHome }: GameViewProps) {
             }`}
             role="status"
           >
-            <div>
-              <h2 className={styles.bannerTitle}>
-                {status === 'won'
-                  ? t.victoryTitle
-                  : timedOut
-                  ? t.timeUpTitle
-                  : t.abandonedTitle}
-              </h2>
+            <div className={styles.bannerInfo}>
+              <div className={styles.bannerTitleRow}>
+                <h2 className={`${styles.bannerTitle} mono`}>
+                  {status === 'won'
+                    ? t.victoryTitle
+                    : timedOut
+                    ? t.timeUpTitle
+                    : t.abandonedTitle}
+                </h2>
+
+                {user && saveState !== 'idle' && (
+                  <span
+                    className={`${styles.saveBadge} mono ${
+                      saveState === 'saved'
+                        ? styles.saveBadgeOk
+                        : saveState === 'error'
+                        ? styles.saveBadgeError
+                        : styles.saveBadgePending
+                    }`}
+                  >
+                    <span className={styles.saveDot} aria-hidden="true" />
+                    {saveState === 'saving'
+                      ? t.resultSaving
+                      : saveState === 'saved'
+                      ? t.resultSaved
+                      : t.resultSaveError}
+                  </span>
+                )}
+              </div>
+
               <p className={styles.bannerSubtitle}>
                 {status === 'won'
                   ? t.victorySubtitle(
@@ -344,7 +430,21 @@ export function GameView({ quiz, language, t, onBackHome }: GameViewProps) {
                     )
                   : t.abandonedSubtitle(foundIds.size, territories.length)}
               </p>
+
+              {!user && (
+                <div className={styles.guestNotice}>
+                  <span>{t.resultGuestHint}</span>
+                  <button
+                    type="button"
+                    className={styles.guestLoginLink}
+                    onClick={onOpenAccount}
+                  >
+                    {t.accountLoginButton}
+                  </button>
+                </div>
+              )}
             </div>
+
             <button
               type="button"
               className={styles.playAgainButton}
@@ -367,7 +467,7 @@ export function GameView({ quiz, language, t, onBackHome }: GameViewProps) {
           onHoverTerritory={setHighlightedId}
         />
 
-        {/* Answers Table */}
+        {/* Answers Registry Table */}
         <AnswersTable
           quiz={quiz}
           territories={territories}

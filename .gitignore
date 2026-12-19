@@ -10,7 +10,21 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+server/dist
 *.local
+
+# Environment & SQLite databases
+.env
+.env.*
+!.env.example
+*.sqlite
+*.sqlite3
+*.sqlite-shm
+*.sqlite-wal
+*.db
+*.db-shm
+*.db-wal
+server/data/
 
 # Editor directories and files
 .vscode/*

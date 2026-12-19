@@ -7,13 +7,14 @@ import {
   FRANCE_REGIONS_INSETS,
   FRANCE_REGIONS_PATHS,
 } from '../data/maps/franceRegionsPaths';
-import { WORLD_PATHS } from '../data/maps/worldPaths';
+import { WORLD_MARKERS, WORLD_PATHS } from '../data/maps/worldPaths';
 import type { UITranslations } from '../i18n/translations';
 import type {
   GameStatus,
   Language,
   QuizConfig,
   SvgInsetBox,
+  SvgMarkerEntry,
   SvgPathEntry,
   Territory,
 } from '../types/quiz';
@@ -76,14 +77,16 @@ export function InteractiveMap({
     isMissed: boolean;
   } | null>(null);
 
-  const { paths, insets, fullBounds } = useMemo((): {
+  const { paths, markers, insets, fullBounds } = useMemo((): {
     paths: SvgPathEntry[];
+    markers: SvgMarkerEntry[];
     insets: SvgInsetBox[];
     fullBounds: ViewBoxRect;
   } => {
     if (quiz.mapType === 'world') {
       return {
         paths: WORLD_PATHS,
+        markers: WORLD_MARKERS,
         insets: [],
         fullBounds: { x: 0, y: 0, w: 2000, h: 857 },
       };
@@ -91,12 +94,14 @@ export function InteractiveMap({
     if (quiz.mapType === 'france-regions') {
       return {
         paths: FRANCE_REGIONS_PATHS,
+        markers: [],
         insets: FRANCE_REGIONS_INSETS,
         fullBounds: initialBox,
       };
     }
     return {
       paths: FRANCE_DEPARTMENTS_PATHS,
+      markers: [],
       insets: FRANCE_DEPARTMENTS_INSETS,
       fullBounds: initialBox,
     };
@@ -224,9 +229,9 @@ export function InteractiveMap({
     }
   };
 
-  const handlePathMouseEnter = (
+  const handleTerritoryMouseEnter = (
     territory: Territory | undefined,
-    e: React.MouseEvent<SVGPathElement>
+    e: React.MouseEvent<SVGElement>
   ) => {
     if (!territory || isDragging) return;
     const isFound = foundIds.has(territory.id);
@@ -243,7 +248,7 @@ export function InteractiveMap({
       const rect = containerRef.current.getBoundingClientRect();
       const label =
         quiz.displayCodeInTable && territory.code
-          ? `${territory.code} — ${territory.names[language]}`
+          ? `${territory.code} // ${territory.names[language]}`
           : territory.names[language];
       setTooltip({
         text: label,
@@ -259,7 +264,17 @@ export function InteractiveMap({
     setTooltip(null);
   };
 
+  const getInsetLabel = (box: SvgInsetBox): string => {
+    if (box.territoryId) {
+      const isRevealed = foundIds.has(box.territoryId) || status !== 'playing';
+      return isRevealed ? box.label[language] : t.dromHiddenLabel;
+    }
+    // Inner Ring inset (no single territoryId): hide department numbers while playing
+    return status === 'playing' ? t.innerRingHiddenLabel : box.label[language];
+  };
+
   const zoomPercent = Math.round((initialBox.w / viewBox.w) * 100);
+  const markerRadius = Math.max(1.8, Math.min(4.4, viewBox.w * 0.0033));
 
   return (
     <div
@@ -276,7 +291,7 @@ export function InteractiveMap({
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
       >
-        {/* Inset backgrounds & labels for France maps */}
+        {/* Inset backgrounds & non-spoiler labels for France maps */}
         {insets.length > 0 && (
           <g aria-hidden="true">
             {insets.map((box, i) => (
@@ -286,7 +301,7 @@ export function InteractiveMap({
                   y={box.y}
                   width={box.width}
                   height={box.height}
-                  rx={8}
+                  rx={2}
                   className={styles.insetBox}
                 />
                 <text
@@ -295,7 +310,7 @@ export function InteractiveMap({
                   textAnchor="middle"
                   className={styles.insetLabel}
                 >
-                  {box.label[language]}
+                  {getInsetLabel(box)}
                 </text>
               </g>
             ))}
@@ -335,12 +350,49 @@ export function InteractiveMap({
                   isTarget ? styles.playablePath : styles.contextPath
                 } ${isHighlighted ? styles.highlightedPath : ''}`}
                 vectorEffect="non-scaling-stroke"
-                onMouseEnter={(e) => handlePathMouseEnter(territory, e)}
+                onMouseEnter={(e) => handleTerritoryMouseEnter(territory, e)}
                 onMouseLeave={handlePathMouseLeave}
               />
             );
           })}
         </g>
+
+        {/* Micro-state circular markers rendered on top of country paths */}
+        {markers.length > 0 && (
+          <g>
+            {markers.map((marker) => {
+              const territory = territoryById.get(marker.id);
+              if (!territory) return null;
+
+              const isFound = foundIds.has(territory.id);
+              const isMissed = !isFound && status === 'abandoned';
+              const isHighlighted = highlightedTerritoryId === territory.id;
+
+              let fill = 'var(--map-neutral)';
+              if (isFound) {
+                fill = `var(--palette-${territory.colorIndex})`;
+              } else if (isMissed) {
+                fill = 'var(--map-missed)';
+              }
+
+              return (
+                <circle
+                  key={`marker-${marker.id}`}
+                  cx={marker.cx}
+                  cy={marker.cy}
+                  r={isHighlighted ? markerRadius * 1.35 : markerRadius}
+                  fill={fill}
+                  className={`${styles.markerDot} ${
+                    isHighlighted ? styles.highlightedPath : ''
+                  }`}
+                  vectorEffect="non-scaling-stroke"
+                  onMouseEnter={(e) => handleTerritoryMouseEnter(territory, e)}
+                  onMouseLeave={handlePathMouseLeave}
+                />
+              );
+            })}
+          </g>
+        )}
       </svg>
 
       {/* Map zoom/pan controls */}
@@ -372,13 +424,13 @@ export function InteractiveMap({
         >
           <svg
             viewBox="0 0 24 24"
-            width="15"
-            height="15"
+            width="14"
+            height="14"
             fill="none"
             stroke="currentColor"
             strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+            strokeLinecap="square"
+            strokeLinejoin="miter"
             aria-hidden="true"
           >
             <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />

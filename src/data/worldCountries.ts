@@ -19,9 +19,10 @@ type CountrySeed = [
 ];
 
 const COUNTRY_SEEDS: CountrySeed[] = [
-  // EUROPE (41)
+  // EUROPE (46)
   ['AL', 'europe', 'Albanie', 'Albania'],
   ['DE', 'europe', 'Allemagne', 'Germany'],
+  ['AD', 'europe', 'Andorre', 'Andorra'],
   ['AT', 'europe', 'Autriche', 'Austria'],
   ['BE', 'europe', 'Belgique', 'Belgium'],
   ['BY', 'europe', 'Biélorussie', 'Belarus', ['Belarus']],
@@ -41,11 +42,13 @@ const COUNTRY_SEEDS: CountrySeed[] = [
   ['Italy', 'europe', 'Italie', 'Italy'],
   ['XK', 'europe', 'Kosovo', 'Kosovo'],
   ['LV', 'europe', 'Lettonie', 'Latvia'],
+  ['LI', 'europe', 'Liechtenstein', 'Liechtenstein'],
   ['LT', 'europe', 'Lituanie', 'Lithuania'],
   ['LU', 'europe', 'Luxembourg', 'Luxembourg'],
   ['MK', 'europe', 'Macédoine du Nord', 'North Macedonia', ['Macedoine'], ['Macedonia']],
   ['Malta', 'europe', 'Malte', 'Malta'],
-  ['MD', 'europe', 'Moldavie', 'Moldova', ['Moldavie']],
+  ['MD', 'europe', 'Moldavie', 'Moldova'],
+  ['MC', 'europe', 'Monaco', 'Monaco'],
   ['ME', 'europe', 'Monténégro', 'Montenegro'],
   ['Norway', 'europe', 'Norvège', 'Norway'],
   ['NL', 'europe', 'Pays-Bas', 'Netherlands', ['Hollande'], ['Holland', 'The Netherlands']],
@@ -55,14 +58,16 @@ const COUNTRY_SEEDS: CountrySeed[] = [
   ['RO', 'europe', 'Roumanie', 'Romania'],
   ['United Kingdom', 'europe', 'Royaume-Uni', 'United Kingdom', ['UK', 'Grande-Bretagne', 'Angleterre'], ['UK', 'Great Britain', 'Britain']],
   ['Russian Federation', 'europe', 'Russie', 'Russia', ['Federation de Russie'], ['Russian Federation']],
+  ['SM', 'europe', 'Saint-Marin', 'San Marino', ['St-Marin', 'St Marin']],
   ['RS', 'europe', 'Serbie', 'Serbia'],
   ['SK', 'europe', 'Slovaquie', 'Slovakia'],
   ['SI', 'europe', 'Slovénie', 'Slovenia'],
   ['SE', 'europe', 'Suède', 'Sweden'],
   ['CH', 'europe', 'Suisse', 'Switzerland'],
   ['UA', 'europe', 'Ukraine', 'Ukraine'],
+  ['VA', 'europe', 'Vatican', 'Vatican City', ['Saint-Siège', 'Cité du Vatican', 'Cite du Vatican'], ['Vatican', 'Holy See']],
 
-  // ASIA (47)
+  // ASIA (48)
   ['AF', 'asia', 'Afghanistan', 'Afghanistan'],
   ['SA', 'asia', 'Arabie saoudite', 'Saudi Arabia', ['Arabie']],
   ['AM', 'asia', 'Arménie', 'Armenia'],
@@ -100,6 +105,7 @@ const COUNTRY_SEEDS: CountrySeed[] = [
   ['PS', 'asia', 'Palestine', 'Palestine'],
   ['Philippines', 'asia', 'Philippines', 'Philippines'],
   ['QA', 'asia', 'Qatar', 'Qatar'],
+  ['SG', 'asia', 'Singapour', 'Singapore'],
   ['LK', 'asia', 'Sri Lanka', 'Sri Lanka'],
   ['SY', 'asia', 'Syrie', 'Syria'],
   ['TJ', 'asia', 'Tadjikistan', 'Tajikistan'],
@@ -206,11 +212,12 @@ const COUNTRY_SEEDS: CountrySeed[] = [
   ['UY', 'south_america', 'Uruguay', 'Uruguay'],
   ['VE', 'south_america', 'Venezuela', 'Venezuela'],
 
-  // OCEANIA (13)
+  // OCEANIA (14)
   ['Australia', 'oceania', 'Australie', 'Australia'],
   ['Fiji', 'oceania', 'Fidji', 'Fiji'],
   ['MH', 'oceania', 'Îles Marshall', 'Marshall Islands', ['Marshall']],
   ['Solomon Islands', 'oceania', 'Îles Salomon', 'Solomon Islands', ['Salomon']],
+  ['KI', 'oceania', 'Kiribati', 'Kiribati'],
   ['Federated States of Micronesia', 'oceania', 'Micronésie', 'Micronesia', ['Etats federes de Micronesie'], ['Federated States of Micronesia', 'FSM']],
   ['NR', 'oceania', 'Nauru', 'Nauru'],
   ['New Zealand', 'oceania', 'Nouvelle-Zélande', 'New Zealand', ['NZ'], ['NZ']],

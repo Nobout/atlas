@@ -70,17 +70,5 @@ export function isExcludedMatch(
   normalizedCandidate: string
 ): boolean {
   const blockedTargets = EXCLUSION_MAP.get(normalizedInput);
-  if (blockedTargets && blockedTargets.has(normalizedCandidate)) {
-    return true;
-  }
-
-  // Also block if input is an exact external name (e.g. "inde" or "somaliland")
-  // that appears in an exclusion group with the candidate
-  for (const [term, others] of EXCLUSION_MAP.entries()) {
-    if (normalizedInput === term && others.has(normalizedCandidate)) {
-      return true;
-    }
-  }
-
-  return false;
+  return Boolean(blockedTargets && blockedTargets.has(normalizedCandidate));
 }

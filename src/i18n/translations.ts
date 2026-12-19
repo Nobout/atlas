@@ -3,6 +3,8 @@ import type { Language } from '../types/quiz';
 export interface UITranslations {
   appName: string;
   tagline: string;
+  catalogLabel: string;
+  modulesAvailable: (count: number) => string;
   themeLight: string;
   themeDark: string;
   toggleThemeAria: string;
@@ -34,81 +36,278 @@ export interface UITranslations {
   foundLabel: string;
   missedLabel: string;
   remainingLabel: string;
+  dromHiddenLabel: string;
+  innerRingHiddenLabel: string;
+  // Account & Auth
+  accountLoginButton: string;
+  accountProfileButton: string;
+  closeModal: string;
+  guestModeBadge: string;
+  guestModeHint: string;
+  apiOfflineTitle: string;
+  apiOfflineBody: string;
+  tabLogin: string;
+  tabRegister: string;
+  usernameLabel: string;
+  usernameRegisterLabel: string;
+  usernamePlaceholder: string;
+  usernameHint: string;
+  passwordLabel: string;
+  passwordPlaceholder: string;
+  passwordHint: string;
+  confirmPasswordLabel: string;
+  showPasswordAria: string;
+  hidePasswordAria: string;
+  submitLogin: string;
+  submitRegister: string;
+  submitting: string;
+  errorPasswordsMismatch: string;
+  errorUsernameTaken: string;
+  errorInvalidCredentials: string;
+  errorInvalidUsername: string;
+  errorInvalidPassword: string;
+  errorIncorrectPassword: string;
+  errorGeneric: string;
+  // Profile & Results
+  profileTitle: string;
+  memberSince: (date: string) => string;
+  logoutButton: string;
+  tabBestScores: string;
+  tabHistory: string;
+  tabDangerZone: string;
+  statTotalGames: string;
+  statQuizzesPlayed: string;
+  statPerfectRuns: string;
+  noResultsYet: string;
+  colQuiz: string;
+  colBestScore: string;
+  colScore: string;
+  colTime: string;
+  colMode: string;
+  colAttempts: string;
+  colDate: string;
+  // Result saving status
+  resultSaving: string;
+  resultSaved: string;
+  resultSaveError: string;
+  resultGuestHint: string;
+  // Delete Account
+  dangerZoneTitle: string;
+  dangerZoneDesc: string;
+  deleteAccountTrigger: string;
+  deleteConfirmTitle: string;
+  deleteConfirmDesc: string;
+  deleteConfirmPasswordLabel: string;
+  deleteConfirmCheckbox: string;
+  deleteConfirmAction: string;
+  cancelAction: string;
 }
 
 export const TRANSLATIONS: Record<Language, UITranslations> = {
   fr: {
-    appName: 'GeoAtlas Quiz',
-    tagline: 'Testez vos connaissances géographiques sur cartes vectorielles interactives.',
+    appName: 'GeoAtlas',
+    tagline: 'Cartographie vectorielle interactive — testez votre maîtrise géographique.',
+    catalogLabel: 'MODULES CARTOGRAPHIQUES',
+    modulesAvailable: (count: number) => `${count} MODULES`,
     themeLight: 'Clair',
     themeDark: 'Sombre',
     toggleThemeAria: 'Basculer le thème clair ou sombre',
     filterAll: 'Tous',
     filterWorld: 'Monde',
     filterFrance: 'France',
-    searchPlaceholder: 'Rechercher un quiz...',
-    noQuizzesFound: 'Aucun quiz ne correspond à votre recherche.',
-    territoriesCount: (count: number) => `${count} territoires`,
-    playQuiz: 'Jouer',
-    backToHome: 'Accueil',
-    inputPlaceholder: 'Tapez un nom de territoire...',
-    inputPlaceholderCodes: 'Tapez un nom ou un code (ex: 21, 2A, 971)...',
-    alreadyFound: (name: string) => `${name} déjà trouvé`,
+    searchPlaceholder: 'Filtrer un module...',
+    noQuizzesFound: 'Aucun module ne correspond à votre filtre.',
+    territoriesCount: (count: number) => `${count} UNITÉS`,
+    playQuiz: 'Lancer',
+    backToHome: 'Index',
+    inputPlaceholder: 'Saisir un territoire...',
+    inputPlaceholderCodes: 'Saisir un nom ou code (21, 2A, 971)...',
+    alreadyFound: (name: string) => `${name} déjà validé`,
     timerModeStopwatch: 'Chrono',
     timerModeCountdown: 'Rebours',
-    timerModeUnlimited: 'Illimité',
+    timerModeUnlimited: 'Libre',
     giveUp: 'Abandonner',
-    playAgain: 'Rejouer',
-    victoryTitle: 'Félicitations !',
+    playAgain: 'Relancer',
+    victoryTitle: 'SESSION COMPLÈTE',
     victorySubtitle: (time: string, total: number) =>
-      `Vous avez trouvé les ${total} territoires en ${time}.`,
-    abandonedTitle: 'Partie terminée',
+      `${total} / ${total} territoires validés — durée : ${time}.`,
+    abandonedTitle: 'SESSION TERMINÉE',
     abandonedSubtitle: (found: number, total: number) =>
-      `Score final : ${found} / ${total} territoires trouvés.`,
-    timeUpTitle: 'Temps écoulé !',
+      `Score final : ${found} / ${total} territoires validés.`,
+    timeUpTitle: 'TEMPS ÉCOULÉ',
     zoomIn: 'Zoomer',
     zoomOut: 'Dézoomer',
-    resetView: 'Recentrer la carte',
-    answersTableTitle: 'Tableau des réponses',
-    foundLabel: 'Trouvés',
+    resetView: 'Réinitialiser la vue',
+    answersTableTitle: 'Registre des territoires',
+    foundLabel: 'Validés',
     missedLabel: 'Manqués',
     remainingLabel: 'Restants',
+    dromHiddenLabel: 'DROM',
+    innerRingHiddenLabel: 'Petite Couronne',
+    accountLoginButton: 'Connexion',
+    accountProfileButton: 'Compte',
+    closeModal: 'Fermer',
+    guestModeBadge: 'MODE INVITÉ ACTIF',
+    guestModeHint: 'Tous les quiz restent 100 % jouables sans compte. Connectez-vous uniquement pour archiver vos scores.',
+    apiOfflineTitle: 'SERVEUR LOCAL HORS LIGNE',
+    apiOfflineBody:
+      'Le backend SQLite3 est injoignable (normal sur un hébergement statique GitHub Pages). Vous pouvez jouer librement en mode invité.',
+    tabLogin: 'Connexion',
+    tabRegister: 'Créer un compte',
+    usernameLabel: 'Pseudo',
+    usernameRegisterLabel: 'Pseudo (unique)',
+    usernamePlaceholder: 'ex: cartographe_01',
+    usernameHint: '3 à 24 caractères (lettres, chiffres, . _ -)',
+    passwordLabel: 'Mot de passe',
+    passwordPlaceholder: '••••••••',
+    passwordHint: 'Minimum 8 caractères',
+    confirmPasswordLabel: 'Confirmer le mot de passe',
+    showPasswordAria: 'Afficher le mot de passe',
+    hidePasswordAria: 'Masquer le mot de passe',
+    submitLogin: 'Se connecter',
+    submitRegister: 'Créer le compte',
+    submitting: 'Traitement...',
+    errorPasswordsMismatch: 'Les mots de passe ne correspondent pas.',
+    errorUsernameTaken: 'Ce pseudo est déjà utilisé.',
+    errorInvalidCredentials: 'Pseudo ou mot de passe invalide.',
+    errorInvalidUsername: 'Pseudo invalide (3–24 car., lettres/chiffres/._-).',
+    errorInvalidPassword: 'Le mot de passe doit contenir au moins 8 caractères.',
+    errorIncorrectPassword: 'Mot de passe incorrect.',
+    errorGeneric: 'Une erreur est survenue. Veuillez réessayer.',
+    profileTitle: 'COMPTE UTILISATEUR',
+    memberSince: (date: string) => `CRÉÉ LE ${date}`,
+    logoutButton: 'Déconnexion',
+    tabBestScores: 'Meilleurs scores',
+    tabHistory: 'Historique',
+    tabDangerZone: 'Paramètres',
+    statTotalGames: 'PARTIES',
+    statQuizzesPlayed: 'MODULES',
+    statPerfectRuns: '100 %',
+    noResultsYet: 'Aucune partie enregistrée pour le moment. Terminez un quiz pour alimenter votre historique.',
+    colQuiz: 'Module',
+    colBestScore: 'Record',
+    colScore: 'Score',
+    colTime: 'Temps',
+    colMode: 'Mode',
+    colAttempts: 'Essais',
+    colDate: 'Date',
+    resultSaving: 'SAUVEGARDE...',
+    resultSaved: 'RÉSULTAT SAUVEGARDÉ',
+    resultSaveError: 'SAUVEGARDE INDISPONIBLE',
+    resultGuestHint: 'Mode invité — connectez-vous pour enregistrer vos scores.',
+    dangerZoneTitle: 'SUPPRESSION DU COMPTE',
+    dangerZoneDesc:
+      'Cette action supprime définitivement votre compte ainsi que l’intégralité de votre historique de parties en base SQLite3 (suppression en cascade).',
+    deleteAccountTrigger: 'Supprimer mon compte',
+    deleteConfirmTitle: 'CONFIRMER LA SUPPRESSION',
+    deleteConfirmDesc:
+      'Action irréversible. Saisissez votre mot de passe et confirmez pour effacer votre compte et tous vos résultats.',
+    deleteConfirmPasswordLabel: 'Mot de passe actuel',
+    deleteConfirmCheckbox: 'Je comprends que mon compte et tous mes résultats seront supprimés définitivement.',
+    deleteConfirmAction: 'Supprimer définitivement',
+    cancelAction: 'Annuler',
   },
   en: {
-    appName: 'GeoAtlas Quiz',
-    tagline: 'Test your geography knowledge on interactive vector maps.',
+    appName: 'GeoAtlas',
+    tagline: 'Interactive vector cartography — benchmark your geographical knowledge.',
+    catalogLabel: 'CARTOGRAPHIC MODULES',
+    modulesAvailable: (count: number) => `${count} MODULES`,
     themeLight: 'Light',
     themeDark: 'Dark',
     toggleThemeAria: 'Toggle light or dark theme',
     filterAll: 'All',
     filterWorld: 'World',
     filterFrance: 'France',
-    searchPlaceholder: 'Search a quiz...',
-    noQuizzesFound: 'No quizzes match your search.',
-    territoriesCount: (count: number) => `${count} territories`,
-    playQuiz: 'Play',
-    backToHome: 'Home',
-    inputPlaceholder: 'Type a territory name...',
-    inputPlaceholderCodes: 'Type a name or code (e.g. 21, 2A, 971)...',
-    alreadyFound: (name: string) => `${name} already found`,
+    searchPlaceholder: 'Filter modules...',
+    noQuizzesFound: 'No modules match your current filter.',
+    territoriesCount: (count: number) => `${count} UNITS`,
+    playQuiz: 'Launch',
+    backToHome: 'Index',
+    inputPlaceholder: 'Enter territory name...',
+    inputPlaceholderCodes: 'Enter name or code (21, 2A, 971)...',
+    alreadyFound: (name: string) => `${name} already validated`,
     timerModeStopwatch: 'Stopwatch',
     timerModeCountdown: 'Countdown',
-    timerModeUnlimited: 'Unlimited',
-    giveUp: 'Give Up',
-    playAgain: 'Play Again',
-    victoryTitle: 'Congratulations!',
+    timerModeUnlimited: 'Free',
+    giveUp: 'End Run',
+    playAgain: 'Restart',
+    victoryTitle: 'RUN COMPLETE',
     victorySubtitle: (time: string, total: number) =>
-      `You found all ${total} territories in ${time}.`,
-    abandonedTitle: 'Quiz Ended',
+      `${total} / ${total} territories validated — time: ${time}.`,
+    abandonedTitle: 'RUN ENDED',
     abandonedSubtitle: (found: number, total: number) =>
-      `Final score: ${found} / ${total} territories found.`,
-    timeUpTitle: "Time's Up!",
+      `Final score: ${found} / ${total} territories validated.`,
+    timeUpTitle: 'TIME EXPIRED',
     zoomIn: 'Zoom in',
     zoomOut: 'Zoom out',
     resetView: 'Reset map view',
-    answersTableTitle: 'Answers Table',
-    foundLabel: 'Found',
+    answersTableTitle: 'Territory Registry',
+    foundLabel: 'Validated',
     missedLabel: 'Missed',
     remainingLabel: 'Remaining',
+    dromHiddenLabel: 'DROM',
+    innerRingHiddenLabel: 'Inner Ring',
+    accountLoginButton: 'Sign in',
+    accountProfileButton: 'Account',
+    closeModal: 'Close',
+    guestModeBadge: 'GUEST MODE ACTIVE',
+    guestModeHint: 'All quizzes remain 100% playable without an account. Sign in only if you want to archive your results.',
+    apiOfflineTitle: 'LOCAL SERVER OFFLINE',
+    apiOfflineBody:
+      'The SQLite3 backend is unreachable (expected on static GitHub Pages hosting). You can continue playing freely as a guest.',
+    tabLogin: 'Sign in',
+    tabRegister: 'Create account',
+    usernameLabel: 'Username',
+    usernameRegisterLabel: 'Username (unique)',
+    usernamePlaceholder: 'e.g. cartographer_01',
+    usernameHint: '3–24 characters (letters, digits, . _ -)',
+    passwordLabel: 'Password',
+    passwordPlaceholder: '••••••••',
+    passwordHint: 'Minimum 8 characters',
+    confirmPasswordLabel: 'Confirm password',
+    showPasswordAria: 'Show password',
+    hidePasswordAria: 'Hide password',
+    submitLogin: 'Sign in',
+    submitRegister: 'Create account',
+    submitting: 'Processing...',
+    errorPasswordsMismatch: 'Passwords do not match.',
+    errorUsernameTaken: 'This username is already taken.',
+    errorInvalidCredentials: 'Invalid username or password.',
+    errorInvalidUsername: 'Invalid username (3–24 chars, letters/digits/._-).',
+    errorInvalidPassword: 'Password must be at least 8 characters.',
+    errorIncorrectPassword: 'Incorrect password.',
+    errorGeneric: 'An error occurred. Please try again.',
+    profileTitle: 'USER ACCOUNT',
+    memberSince: (date: string) => `CREATED ${date}`,
+    logoutButton: 'Sign out',
+    tabBestScores: 'Best scores',
+    tabHistory: 'History',
+    tabDangerZone: 'Settings',
+    statTotalGames: 'RUNS',
+    statQuizzesPlayed: 'MODULES',
+    statPerfectRuns: '100%',
+    noResultsYet: 'No recorded runs yet. Complete or end a quiz to log your results.',
+    colQuiz: 'Module',
+    colBestScore: 'Best',
+    colScore: 'Score',
+    colTime: 'Time',
+    colMode: 'Mode',
+    colAttempts: 'Runs',
+    colDate: 'Date',
+    resultSaving: 'SAVING...',
+    resultSaved: 'RESULT SAVED',
+    resultSaveError: 'SAVE UNAVAILABLE',
+    resultGuestHint: 'Guest mode — sign in to save your scores.',
+    dangerZoneTitle: 'DELETE ACCOUNT',
+    dangerZoneDesc:
+      'This permanently deletes your account and all saved quiz results from the SQLite3 database (cascading delete).',
+    deleteAccountTrigger: 'Delete my account',
+    deleteConfirmTitle: 'CONFIRM ACCOUNT DELETION',
+    deleteConfirmDesc:
+      'This action cannot be undone. Enter your password and confirm to permanently remove your account and all results.',
+    deleteConfirmPasswordLabel: 'Current password',
+    deleteConfirmCheckbox: 'I understand that my account and all saved results will be permanently deleted.',
+    deleteConfirmAction: 'Delete permanently',
+    cancelAction: 'Cancel',
   },
 };
