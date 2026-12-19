@@ -33,6 +33,11 @@ interface TableColumnInfo {
   name: string;
 }
 
+interface ForeignKeyInfo {
+  table: string;
+  on_delete: string;
+}
+
 function migrateEmailUsersTableIfNeeded(db: Database.Database): void {
   const columns = db.prepare<[], TableColumnInfo>('PRAGMA table_info(users)').all();
   if (columns.length === 0) {
@@ -44,8 +49,9 @@ function migrateEmailUsersTableIfNeeded(db: Database.Database): void {
     return;
   }
 
-  // Safely migrate email/display_name users table back to unique username schema
+  // Use legacy_alter_table = ON so SQLite does NOT rewrite FKs in quiz_results to the renamed table
   db.pragma('foreign_keys = OFF');
+  db.pragma('legacy_alter_table = ON');
   const migrate = db.transaction(() => {
     db.exec(`
       ALTER TABLE users RENAME TO users_email_legacy;
@@ -71,6 +77,67 @@ function migrateEmailUsersTableIfNeeded(db: Database.Database): void {
 
   try {
     migrate();
+  } finally {
+    db.pragma('legacy_alter_table = OFF');
+    db.pragma('foreign_keys = ON');
+  }
+}
+
+function repairQuizResultsForeignKeyIfNeeded(db: Database.Database): void {
+  const columns = db.prepare<[], TableColumnInfo>('PRAGMA table_info(quiz_results)').all();
+  if (columns.length === 0) {
+    return;
+  }
+
+  const fks = db.prepare<[], ForeignKeyInfo>('PRAGMA foreign_key_list(quiz_results)').all();
+  const hasValidUsersFk =
+    fks.length === 1 &&
+    fks[0]?.table === 'users' &&
+    fks[0]?.on_delete.toUpperCase() === 'CASCADE';
+
+  if (hasValidUsersFk) {
+    return;
+  }
+
+  // Rebuild quiz_results so its FK points cleanly to users(id) ON DELETE CASCADE
+  db.pragma('foreign_keys = OFF');
+  const repair = db.transaction(() => {
+    db.exec(`
+      CREATE TABLE quiz_results_rebuilt (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL,
+        quiz_id TEXT NOT NULL,
+        score INTEGER NOT NULL,
+        total INTEGER NOT NULL,
+        percentage REAL NOT NULL,
+        time_seconds INTEGER NOT NULL,
+        mode TEXT NOT NULL,
+        lang TEXT NOT NULL,
+        completed_at TEXT NOT NULL,
+        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+      );
+
+      INSERT INTO quiz_results_rebuilt
+        (id, user_id, quiz_id, score, total, percentage, time_seconds, mode, lang, completed_at)
+      SELECT
+        qr.id, qr.user_id, qr.quiz_id, qr.score, qr.total, qr.percentage,
+        qr.time_seconds, qr.mode, qr.lang, qr.completed_at
+      FROM quiz_results qr
+      INNER JOIN users u ON u.id = qr.user_id;
+
+      DROP TABLE quiz_results;
+      ALTER TABLE quiz_results_rebuilt RENAME TO quiz_results;
+
+      CREATE INDEX IF NOT EXISTS idx_quiz_results_user_completed
+        ON quiz_results(user_id, completed_at DESC);
+
+      CREATE INDEX IF NOT EXISTS idx_quiz_results_user_quiz
+        ON quiz_results(user_id, quiz_id);
+    `);
+  });
+
+  try {
+    repair();
   } finally {
     db.pragma('foreign_keys = ON');
   }
@@ -120,6 +187,8 @@ export function createDatabase(dbPath: string = CONFIG.sqlitePath): Database.Dat
     CREATE INDEX IF NOT EXISTS idx_quiz_results_user_quiz
       ON quiz_results(user_id, quiz_id);
   `);
+
+  repairQuizResultsForeignKeyIfNeeded(db);
 
   return db;
 }
