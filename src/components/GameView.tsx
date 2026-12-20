@@ -1,9 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getTerritoriesForQuiz } from '../data/quizzes';
+import { normalizeDepartmentCode } from '../engine/normalize';
 import { validateTerritoryInput } from '../engine/validator';
 import type { UITranslations } from '../i18n/translations';
 import type { SaveResultInput, UserProfile } from '../types/account';
-import type { GameStatus, Language, QuizConfig, TimerMode } from '../types/quiz';
+import type {
+  GameStatus,
+  Language,
+  QuizConfig,
+  Territory,
+  TimerMode,
+} from '../types/quiz';
 import { AnswersTable } from './AnswersTable';
 import styles from './GameView.module.css';
 import { InteractiveMap } from './InteractiveMap';
@@ -37,6 +44,7 @@ export function GameView({
   onSaveResult,
 }: GameViewProps) {
   const territories = useMemo(() => getTerritoriesForQuiz(quiz), [quiz]);
+  const isSequentialDual = Boolean(quiz.requireBothNameAndCode);
 
   const [foundIds, setFoundIds] = useState<Set<string>>(() => new Set());
   const [status, setStatus] = useState<GameStatus>('playing');
@@ -44,6 +52,8 @@ export function GameView({
   const [saveState, setSaveState] = useState<SaveState>('idle');
 
   const [inputValue, setInputValue] = useState('');
+  const [pendingTerritory, setPendingTerritory] = useState<Territory | null>(null);
+  const [codeInputValue, setCodeInputValue] = useState('');
   const [feedback, setFeedback] = useState<{
     text: string;
     type: 'duplicate' | 'found';
@@ -55,6 +65,7 @@ export function GameView({
 
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const codeInputRef = useRef<HTMLInputElement>(null);
   const elapsedRef = useRef(0);
   const hasSavedRunRef = useRef(false);
 
@@ -64,6 +75,8 @@ export function GameView({
     setTimedOut(false);
     setSaveState('idle');
     setInputValue('');
+    setPendingTerritory(null);
+    setCodeInputValue('');
     setFeedback(null);
     setElapsedSeconds(0);
     elapsedRef.current = 0;
@@ -153,18 +166,40 @@ export function GameView({
     return () => window.clearTimeout(timer);
   }, [feedback]);
 
-  const tryValidate = useCallback(
+  const cancelPendingTerritory = useCallback(() => {
+    setPendingTerritory(null);
+    setInputValue('');
+    setCodeInputValue('');
+    requestAnimationFrame(() => {
+      inputRef.current?.focus();
+    });
+  }, []);
+
+  const tryValidateName = useCallback(
     (value: string, allowTrailingPrefixFuzzy: boolean) => {
       if (status !== 'playing') return false;
+      if (isSequentialDual && pendingTerritory) return false;
 
       const result = validateTerritoryInput(value, territories, foundIds, {
         language,
-        acceptDepartmentCode: quiz.acceptDepartmentCode,
+        acceptDepartmentCode: isSequentialDual ? false : quiz.acceptDepartmentCode,
         allowTrailingPrefixFuzzy,
       });
 
       if (result.status === 'matched' && result.territory) {
         const matched = result.territory;
+
+        if (isSequentialDual) {
+          setPendingTerritory(matched);
+          setInputValue(matched.names[language]);
+          setCodeInputValue('');
+          setFeedback(null);
+          requestAnimationFrame(() => {
+            codeInputRef.current?.focus();
+          });
+          return true;
+        }
+
         const nextFound = new Set(foundIds);
         nextFound.add(matched.id);
         setFoundIds(nextFound);
@@ -189,35 +224,83 @@ export function GameView({
 
       return false;
     },
-    [status, territories, foundIds, language, quiz.acceptDepartmentCode, t]
+    [
+      status,
+      isSequentialDual,
+      pendingTerritory,
+      territories,
+      foundIds,
+      language,
+      quiz.acceptDepartmentCode,
+      t,
+    ]
   );
 
-  // Delayed trailing-prefix fuzzy check when user pauses typing
+  // Delayed trailing-prefix fuzzy check when user pauses typing a name
   useEffect(() => {
-    if (status !== 'playing' || inputValue.trim().length < 4) return;
+    if (status !== 'playing' || pendingTerritory || inputValue.trim().length < 4) return;
     const timer = window.setTimeout(() => {
-      tryValidate(inputValue, true);
+      tryValidateName(inputValue, true);
     }, 450);
     return () => window.clearTimeout(timer);
-  }, [inputValue, status, tryValidate]);
+  }, [inputValue, status, pendingTerritory, tryValidateName]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (isSequentialDual && pendingTerritory) return;
     const val = e.target.value;
     setInputValue(val);
     if (!hasStarted && val.trim().length > 0) {
       setHasStarted(true);
     }
-    tryValidate(val, false);
+    tryValidateName(val, false);
   };
 
   const handleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      tryValidate(inputValue, true);
+      tryValidateName(inputValue, true);
+    }
+  };
+
+  const handleCodeInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (status !== 'playing' || !pendingTerritory || !pendingTerritory.code) return;
+    const val = e.target.value;
+    setCodeInputValue(val);
+
+    const normalized = normalizeDepartmentCode(val);
+    if (normalized === pendingTerritory.code.toLowerCase()) {
+      const completed = pendingTerritory;
+      const nextFound = new Set(foundIds);
+      nextFound.add(completed.id);
+      setFoundIds(nextFound);
+      setPendingTerritory(null);
+      setInputValue('');
+      setCodeInputValue('');
+      setFeedback({
+        text: `${completed.code} — ${completed.names[language]} ✓`,
+        type: 'found',
+      });
+
+      if (nextFound.size === territories.length) {
+        setStatus('won');
+      } else {
+        requestAnimationFrame(() => {
+          inputRef.current?.focus();
+        });
+      }
+    }
+  };
+
+  const handleCodeInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if ((e.key === 'Backspace' && codeInputValue === '') || e.key === 'Escape') {
+      e.preventDefault();
+      cancelPendingTerritory();
     }
   };
 
   const handleGiveUp = () => {
+    setPendingTerritory(null);
+    setCodeInputValue('');
     setStatus('abandoned');
     setTimedOut(false);
   };
@@ -239,9 +322,8 @@ export function GameView({
   }, [timerMode, elapsedSeconds, quiz.defaultCountdownSeconds]);
 
   const canChangeTimerMode = status === 'playing' && !hasStarted && foundIds.size === 0;
-  const percentComplete = territories.length > 0
-    ? Math.round((foundIds.size / territories.length) * 100)
-    : 0;
+  const percentComplete =
+    territories.length > 0 ? Math.round((foundIds.size / territories.length) * 100) : 0;
 
   return (
     <main className={styles.page}>
@@ -272,38 +354,103 @@ export function GameView({
             <h1 className={styles.quizTitle}>{quiz.titles[language]}</h1>
           </div>
 
-          <div className={styles.inputGroup}>
-            <div className={styles.inputWrapper}>
-              <input
-                ref={inputRef}
-                type="text"
-                className={styles.answerInput}
-                value={inputValue}
-                onChange={handleInputChange}
-                onKeyDown={handleInputKeyDown}
-                disabled={status !== 'playing'}
-                placeholder={
-                  quiz.acceptDepartmentCode
-                    ? t.inputPlaceholderCodes
-                    : t.inputPlaceholder
-                }
-                autoComplete="off"
-                autoCorrect="off"
-                autoCapitalize="off"
-                spellCheck={false}
-              />
-              {feedback && (
-                <span
-                  className={`${styles.feedbackTag} mono ${
-                    feedback.type === 'duplicate'
-                      ? styles.feedbackDuplicate
-                      : styles.feedbackFound
+          <div
+            className={`${styles.inputGroup} ${
+              isSequentialDual ? styles.dualInputGroup : ''
+            }`}
+          >
+            {isSequentialDual ? (
+              <div className={styles.dualInputsRow}>
+                <div className={styles.inputWrapper}>
+                  <input
+                    ref={inputRef}
+                    type="text"
+                    className={`${styles.answerInput} ${
+                      !pendingTerritory && status === 'playing'
+                        ? styles.inputActiveStep
+                        : ''
+                    } ${pendingTerritory ? styles.inputLockedPending : ''}`}
+                    value={pendingTerritory ? pendingTerritory.names[language] : inputValue}
+                    onChange={handleInputChange}
+                    onKeyDown={handleInputKeyDown}
+                    onMouseDown={(e) => {
+                      if (pendingTerritory && status === 'playing') {
+                        e.preventDefault();
+                        cancelPendingTerritory();
+                      }
+                    }}
+                    readOnly={Boolean(pendingTerritory)}
+                    disabled={status !== 'playing'}
+                    placeholder={t.inputPlaceholderDeptName}
+                    aria-label={t.deptNameInputAria}
+                    autoComplete="off"
+                    autoCorrect="off"
+                    autoCapitalize="off"
+                    spellCheck={false}
+                  />
+                  {feedback && !pendingTerritory && (
+                    <span
+                      className={`${styles.feedbackTag} mono ${
+                        feedback.type === 'duplicate'
+                          ? styles.feedbackDuplicate
+                          : styles.feedbackFound
+                      }`}
+                    >
+                      {feedback.text}
+                    </span>
+                  )}
+                </div>
+
+                <input
+                  ref={codeInputRef}
+                  type="text"
+                  className={`${styles.answerInput} ${styles.codeInput} mono ${
+                    pendingTerritory && status === 'playing'
+                      ? styles.inputActiveStep
+                      : ''
                   }`}
-                >
-                  {feedback.text}
-                </span>
-              )}
-            </div>
+                  value={codeInputValue}
+                  onChange={handleCodeInputChange}
+                  onKeyDown={handleCodeInputKeyDown}
+                  disabled={!pendingTerritory || status !== 'playing'}
+                  placeholder={t.inputPlaceholderDeptCode}
+                  aria-label={t.deptCodeInputAria}
+                  maxLength={4}
+                  autoComplete="off"
+                  autoCorrect="off"
+                  autoCapitalize="characters"
+                  spellCheck={false}
+                />
+              </div>
+            ) : (
+              <div className={styles.inputWrapper}>
+                <input
+                  ref={inputRef}
+                  type="text"
+                  className={styles.answerInput}
+                  value={inputValue}
+                  onChange={handleInputChange}
+                  onKeyDown={handleInputKeyDown}
+                  disabled={status !== 'playing'}
+                  placeholder={t.inputPlaceholder}
+                  autoComplete="off"
+                  autoCorrect="off"
+                  autoCapitalize="off"
+                  spellCheck={false}
+                />
+                {feedback && (
+                  <span
+                    className={`${styles.feedbackTag} mono ${
+                      feedback.type === 'duplicate'
+                        ? styles.feedbackDuplicate
+                        : styles.feedbackFound
+                    }`}
+                  >
+                    {feedback.text}
+                  </span>
+                )}
+              </div>
+            )}
           </div>
 
           <div className={styles.statsGroup}>

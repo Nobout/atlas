@@ -18,6 +18,10 @@ export interface UITranslations {
   backToHome: string;
   inputPlaceholder: string;
   inputPlaceholderCodes: string;
+  inputPlaceholderDeptName: string;
+  inputPlaceholderDeptCode: string;
+  deptNameInputAria: string;
+  deptCodeInputAria: string;
   alreadyFound: (name: string) => string;
   timerModeStopwatch: string;
   timerModeCountdown: string;
@@ -44,8 +48,7 @@ export interface UITranslations {
   closeModal: string;
   guestModeBadge: string;
   guestModeHint: string;
-  apiOfflineTitle: string;
-  apiOfflineBody: string;
+  apiOfflineMessage: string;
   tabLogin: string;
   tabRegister: string;
   usernameLabel: string;
@@ -121,7 +124,11 @@ export const TRANSLATIONS: Record<Language, UITranslations> = {
     playQuiz: 'Lancer',
     backToHome: 'Index',
     inputPlaceholder: 'Saisir un territoire...',
-    inputPlaceholderCodes: 'Saisir un nom ou code (21, 2A, 971)...',
+    inputPlaceholderCodes: 'Saisir un nom et son numéro...',
+    inputPlaceholderDeptName: 'Nom du département...',
+    inputPlaceholderDeptCode: 'N° (01, 2A...)',
+    deptNameInputAria: 'Nom du département',
+    deptCodeInputAria: 'Numéro du département',
     alreadyFound: (name: string) => `${name} déjà validé`,
     timerModeStopwatch: 'Chrono',
     timerModeCountdown: 'Rebours',
@@ -149,9 +156,7 @@ export const TRANSLATIONS: Record<Language, UITranslations> = {
     closeModal: 'Fermer',
     guestModeBadge: 'MODE INVITÉ ACTIF',
     guestModeHint: 'Tous les quiz restent 100 % jouables sans compte. Connectez-vous uniquement pour archiver vos scores.',
-    apiOfflineTitle: 'SERVEUR LOCAL HORS LIGNE',
-    apiOfflineBody:
-      'Le backend SQLite3 est injoignable (normal sur un hébergement statique GitHub Pages). Vous pouvez jouer librement en mode invité.',
+    apiOfflineMessage: 'Connexion et création de compte désactivées',
     tabLogin: 'Connexion',
     tabRegister: 'Créer un compte',
     usernameLabel: 'Pseudo',
@@ -197,7 +202,7 @@ export const TRANSLATIONS: Record<Language, UITranslations> = {
     resultGuestHint: 'Mode invité — connectez-vous pour enregistrer vos scores.',
     dangerZoneTitle: 'SUPPRESSION DU COMPTE',
     dangerZoneDesc:
-      'Cette action supprime définitivement votre compte ainsi que l’intégralité de votre historique de parties en base SQLite3 (suppression en cascade).',
+      'Cette action supprime définitivement votre compte ainsi que l’intégralité de votre historique de parties.',
     deleteAccountTrigger: 'Supprimer mon compte',
     deleteConfirmTitle: 'CONFIRMER LA SUPPRESSION',
     deleteConfirmDesc:
@@ -224,7 +229,11 @@ export const TRANSLATIONS: Record<Language, UITranslations> = {
     playQuiz: 'Launch',
     backToHome: 'Index',
     inputPlaceholder: 'Enter territory name...',
-    inputPlaceholderCodes: 'Enter name or code (21, 2A, 971)...',
+    inputPlaceholderCodes: 'Enter name and code...',
+    inputPlaceholderDeptName: 'Department name...',
+    inputPlaceholderDeptCode: 'Code (01, 2A...)',
+    deptNameInputAria: 'Department name',
+    deptCodeInputAria: 'Department number',
     alreadyFound: (name: string) => `${name} already validated`,
     timerModeStopwatch: 'Stopwatch',
     timerModeCountdown: 'Countdown',
@@ -252,9 +261,7 @@ export const TRANSLATIONS: Record<Language, UITranslations> = {
     closeModal: 'Close',
     guestModeBadge: 'GUEST MODE ACTIVE',
     guestModeHint: 'All quizzes remain 100% playable without an account. Sign in only if you want to archive your results.',
-    apiOfflineTitle: 'LOCAL SERVER OFFLINE',
-    apiOfflineBody:
-      'The SQLite3 backend is unreachable (expected on static GitHub Pages hosting). You can continue playing freely as a guest.',
+    apiOfflineMessage: 'Sign in and account creation disabled',
     tabLogin: 'Sign in',
     tabRegister: 'Create account',
     usernameLabel: 'Username',
@@ -300,7 +307,7 @@ export const TRANSLATIONS: Record<Language, UITranslations> = {
     resultGuestHint: 'Guest mode — sign in to save your scores.',
     dangerZoneTitle: 'DELETE ACCOUNT',
     dangerZoneDesc:
-      'This permanently deletes your account and all saved quiz results from the SQLite3 database (cascading delete).',
+      'This permanently deletes your account and all saved quiz results.',
     deleteAccountTrigger: 'Delete my account',
     deleteConfirmTitle: 'CONFIRM ACCOUNT DELETION',
     deleteConfirmDesc:

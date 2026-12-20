@@ -79,6 +79,7 @@ interface PasswordFieldProps {
   minLength?: number;
   maxLength?: number;
   hint?: string;
+  disabled?: boolean;
   showAriaLabel: string;
   hideAriaLabel: string;
 }
@@ -92,6 +93,7 @@ function PasswordField({
   minLength,
   maxLength = 128,
   hint,
+  disabled = false,
   showAriaLabel,
   hideAriaLabel,
 }: PasswordFieldProps) {
@@ -109,6 +111,7 @@ function PasswordField({
           placeholder={placeholder}
           autoComplete={autoComplete}
           required
+          disabled={disabled}
           minLength={minLength}
           maxLength={maxLength}
         />
@@ -116,6 +119,7 @@ function PasswordField({
           type="button"
           className={styles.eyeButton}
           onClick={() => setVisible((prev) => !prev)}
+          disabled={disabled}
           aria-label={visible ? hideAriaLabel : showAriaLabel}
           aria-pressed={visible}
         >
@@ -221,7 +225,7 @@ export function AccountModal({
 
   const mapApiError = (err: unknown): string => {
     if (err instanceof ApiError) {
-      if (err.unavailable) return t.apiOfflineBody;
+      if (err.unavailable) return t.apiOfflineMessage;
       switch (err.code) {
         case 'USERNAME_TAKEN':
           return t.errorUsernameTaken;
@@ -241,6 +245,11 @@ export function AccountModal({
   const handleAuthSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setAuthError(null);
+
+    if (!apiAvailable) {
+      setAuthError(t.apiOfflineMessage);
+      return;
+    }
 
     if (authTab === 'register' && password !== confirmPassword) {
       setAuthError(t.errorPasswordsMismatch);
@@ -332,12 +341,11 @@ export function AccountModal({
 
         {!user ? (
           <div className={styles.body}>
-            <p className={styles.guestHint}>{t.guestModeHint}</p>
-
-            {!apiAvailable && (
-              <div className={styles.offlineAlert} role="alert">
-                <strong className="mono">{t.apiOfflineTitle}</strong>
-                <p>{t.apiOfflineBody}</p>
+            {apiAvailable ? (
+              <p className={styles.guestHint}>{t.guestModeHint}</p>
+            ) : (
+              <div className={styles.offlineAlert} role="status">
+                <p>{t.apiOfflineMessage}</p>
               </div>
             )}
 
@@ -381,6 +389,7 @@ export function AccountModal({
                   placeholder={t.usernamePlaceholder}
                   autoComplete="username"
                   required
+                  disabled={!apiAvailable}
                   minLength={3}
                   maxLength={24}
                 />
@@ -397,6 +406,7 @@ export function AccountModal({
                 autoComplete={authTab === 'login' ? 'current-password' : 'new-password'}
                 minLength={authTab === 'register' ? 8 : 1}
                 hint={authTab === 'register' ? t.passwordHint : undefined}
+                disabled={!apiAvailable}
                 showAriaLabel={t.showPasswordAria}
                 hideAriaLabel={t.hidePasswordAria}
               />
@@ -409,6 +419,7 @@ export function AccountModal({
                   placeholder={t.passwordPlaceholder}
                   autoComplete="new-password"
                   minLength={8}
+                  disabled={!apiAvailable}
                   showAriaLabel={t.showPasswordAria}
                   hideAriaLabel={t.hidePasswordAria}
                 />
@@ -423,7 +434,7 @@ export function AccountModal({
               <button
                 type="submit"
                 className={styles.primaryButton}
-                disabled={submitting}
+                disabled={submitting || !apiAvailable}
               >
                 {submitting
                   ? t.submitting

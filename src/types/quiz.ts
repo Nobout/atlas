@@ -41,6 +41,7 @@ export interface QuizConfig {
   viewBox: string;
   defaultCountdownSeconds: number;
   acceptDepartmentCode?: boolean;
+  requireBothNameAndCode?: boolean;
   displayCodeInTable?: boolean;
   territoryIds: string[];
   groups: TerritoryGroup[];
