@@ -8,7 +8,7 @@ export interface AuthenticatedRequest extends Request {
   user?: PublicUser;
 }
 
-const selectPublicUserStmt = db.prepare<[number], PublicUser>(
+const selectPublicUserStmt = db.prepare(
   'SELECT id, username, created_at FROM users WHERE id = ?'
 );
 
@@ -39,13 +39,17 @@ export function requireAuth(req: AuthenticatedRequest, res: Response, next: Next
     return;
   }
 
-  const user = selectPublicUserStmt.get(verified.userId);
-  if (!user) {
+  const row = selectPublicUserStmt.get(verified.userId) as PublicUser | undefined;
+  if (!row) {
     clearSessionCookie(res);
     res.status(401).json({ error: 'Account no longer exists.', code: 'ACCOUNT_NOT_FOUND' });
     return;
   }
 
-  req.user = user;
+  req.user = {
+    id: row.id,
+    username: row.username,
+    created_at: row.created_at,
+  };
   next();
 }

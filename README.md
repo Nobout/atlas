@@ -1,6 +1,6 @@
 # GeoAtlas Quiz
 
-Application web de quiz géographiques 2D sur cartes vectorielles SVG interactives (Monde, continents, Régions de France + DROM, Départements de France par noms et/ou codes), bilingue FR/EN, mode Clair/Sombre, avec esthétique **factory minimaliste & moderne** et backend optionnel **Express + TypeScript + SQLite3**.
+Application web de quiz géographiques 2D sur cartes vectorielles SVG interactives (Monde, continents, Régions de France + DROM, Départements de France par noms et/ou codes), bilingue FR/EN, mode Clair/Sombre, avec esthétique **factory minimaliste & moderne** et backend optionnel **Express + TypeScript + `node:sqlite`** (intégré à Node.js 24, aucune compilation native requise).
 
 ## Fonctionnalités
 

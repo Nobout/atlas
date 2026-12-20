@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { db } from '../db.js';
+import { db, isUniqueConstraintError } from '../db.js';
 import type { PublicUser, UserRow } from '../db.js';
 import { requireAuth } from '../middleware.js';
 import type { AuthenticatedRequest } from '../middleware.js';
@@ -16,19 +16,19 @@ import {
   validateRegisterInput,
 } from '../validation.js';
 
-const findUserByUsernameStmt = db.prepare<[string], UserRow>(
+const findUserByUsernameStmt = db.prepare(
   'SELECT id, username, password_hash, created_at FROM users WHERE username = ?'
 );
 
-const findUserByIdStmt = db.prepare<[number], UserRow>(
+const findUserByIdStmt = db.prepare(
   'SELECT id, username, password_hash, created_at FROM users WHERE id = ?'
 );
 
-const insertUserStmt = db.prepare<[string, string, string]>(
+const insertUserStmt = db.prepare(
   'INSERT INTO users (username, password_hash, created_at) VALUES (?, ?, ?)'
 );
 
-const deleteUserStmt = db.prepare<[number]>('DELETE FROM users WHERE id = ?');
+const deleteUserStmt = db.prepare('DELETE FROM users WHERE id = ?');
 
 export const authRouter = Router();
 
@@ -41,7 +41,7 @@ authRouter.post('/register', async (req, res, next) => {
     }
 
     const { username, password } = validated.data;
-    const existing = findUserByUsernameStmt.get(username);
+    const existing = findUserByUsernameStmt.get(username) as UserRow | undefined;
     if (existing) {
       res.status(409).json({
         error: 'This username is already taken.',
@@ -58,8 +58,7 @@ authRouter.post('/register', async (req, res, next) => {
       const info = insertUserStmt.run(username, passwordHash, createdAt);
       newUserId = Number(info.lastInsertRowid);
     } catch (err) {
-      const sqliteErr = err as { code?: string };
-      if (sqliteErr.code === 'SQLITE_CONSTRAINT_UNIQUE') {
+      if (isUniqueConstraintError(err)) {
         res.status(409).json({
           error: 'This username is already taken.',
           code: 'USERNAME_TAKEN',
@@ -92,7 +91,7 @@ authRouter.post('/login', async (req, res, next) => {
     }
 
     const { username, password } = validated.data;
-    const row = findUserByUsernameStmt.get(username);
+    const row = findUserByUsernameStmt.get(username) as UserRow | undefined;
     const isValid = await verifyPassword(password, row?.password_hash ?? null);
 
     if (!row || !isValid) {
@@ -140,7 +139,7 @@ authRouter.delete('/account', requireAuth, async (req: AuthenticatedRequest, res
       return;
     }
 
-    const row = findUserByIdStmt.get(currentUser.id);
+    const row = findUserByIdStmt.get(currentUser.id) as UserRow | undefined;
     const isValid = await verifyPassword(validated.data.password, row?.password_hash ?? null);
     if (!row || !isValid) {
       res.status(403).json({

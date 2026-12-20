@@ -16,15 +16,13 @@ interface BestQuizSummary {
   last_played_at: string;
 }
 
-const insertResultStmt = db.prepare<
-  [number, string, number, number, number, number, string, string, string]
->(
+const insertResultStmt = db.prepare(
   `INSERT INTO quiz_results
     (user_id, quiz_id, score, total, percentage, time_seconds, mode, lang, completed_at)
    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
 );
 
-const selectHistoryStmt = db.prepare<[number, number], QuizResultRow>(
+const selectHistoryStmt = db.prepare(
   `SELECT id, user_id, quiz_id, score, total, percentage, time_seconds, mode, lang, completed_at
    FROM quiz_results
    WHERE user_id = ?
@@ -32,12 +30,27 @@ const selectHistoryStmt = db.prepare<[number, number], QuizResultRow>(
    LIMIT ?`
 );
 
-const selectAllForUserStmt = db.prepare<[number], QuizResultRow>(
+const selectAllForUserStmt = db.prepare(
   `SELECT id, user_id, quiz_id, score, total, percentage, time_seconds, mode, lang, completed_at
    FROM quiz_results
    WHERE user_id = ?
    ORDER BY completed_at DESC, id DESC`
 );
+
+function mapQuizResultRow(raw: Record<string, unknown>): QuizResultRow {
+  return {
+    id: Number(raw.id),
+    user_id: Number(raw.user_id),
+    quiz_id: String(raw.quiz_id),
+    score: Number(raw.score),
+    total: Number(raw.total),
+    percentage: Number(raw.percentage),
+    time_seconds: Number(raw.time_seconds),
+    mode: raw.mode as QuizResultRow['mode'],
+    lang: raw.lang as QuizResultRow['lang'],
+    completed_at: String(raw.completed_at),
+  };
+}
 
 export const resultsRouter = Router();
 
@@ -94,8 +107,8 @@ resultsRouter.get('/', (req: AuthenticatedRequest, res) => {
     return;
   }
 
-  const history = selectHistoryStmt.all(currentUser.id, 100);
-  const allRows = selectAllForUserStmt.all(currentUser.id);
+  const history = selectHistoryStmt.all(currentUser.id, 100).map(mapQuizResultRow);
+  const allRows = selectAllForUserStmt.all(currentUser.id).map(mapQuizResultRow);
 
   const bestMap = new Map<string, BestQuizSummary>();
   for (const row of allRows) {
